@@ -36,6 +36,7 @@ import BladeRunnerActor from '@actor/actor-document';
 import BladeRunnerItem from '@item/item-document';
 import BladeRunnerDialog from '@components/dialog/dialog';
 import displayMessages from '@components/messaging-system';
+import { registerDataModels } from '@data/register-data-models';
 
 /* ------------------------------------------ */
 /*  Foundry VTT Initialization                */
@@ -86,6 +87,7 @@ Hooks.once('init', async () => {
   CONFIG.BLADE_RUNNER = FLBR;
   CONFIG.Actor.documentClass = BladeRunnerActor;
   CONFIG.Item.documentClass = BladeRunnerItem;
+  registerDataModels();
 
   // Patches Core functions.
   CONFIG.Combat.initiative = {

@@ -12,6 +12,7 @@
       "@system/*": ["./src/system/*"],
       "@utils/*": ["./src/utils/*"],
       "@components/*": ["./src/components/*"],
+      "@data/*": ["./src/data/*"],
     }
   },
   "include": ["src/**/*.js"],

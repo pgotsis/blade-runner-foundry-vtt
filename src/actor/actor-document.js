@@ -154,106 +154,12 @@ export default class BladeRunnerActor extends Actor {
    */
   prepareData() {
     super.prepareData();
-
-    switch (this.type) {
-      case ACTOR_TYPES.CHAR: this._prepareCharacterData(); break;
-      case ACTOR_TYPES.VEHICLE: this._prepareVehicleData(); break;
-    }
-  }
-
-  /* ----------------------------------------- */
-  /*  Data Preparation                         */
-  /*   → Character & NPC                       */
-  /* ----------------------------------------- */
-
-  /** @private */
-  _prepareCharacterData() {
-    this._prepareCapacities();
-    this._prepareDrawSize();
-  }
-
-  /* ----------------------------------------- */
-
-  /**
-   * Sets the maxima for each capacities *(e.g. Health & Resolve)*
-   * based on the character's attributes, nature and permanent losses.
-   * @see {ActorCapacity}
-   * @private
-   */
-  _prepareCapacities() {
-    // Rolls over each legal capacity.
-    for (const cap of Object.values(CAPACITIES)) {
-      /** @type {ActorCapacity} */
-      const capacity = this.system[cap];
-      const capData = FLBR.capacitiesMap[cap];
-      // Proceeds if it exists in the character.
-      if (capacity && capData) {
-        // Gets the nature modifier.
-        const natureModifier = FLBR.natureModifierMap[this.system.nature]?.[cap] ?? 0;
-        // Gets any permanent loss.
-        const permanentLoss = capacity.permanentLoss ?? 0;
-
-        let max = 0;
-        // Sums all specified attributes.
-        for (const attribute of capData.attributes) {
-          max += this.getAttribute(attribute);
-        }
-
-        // Performs some maths.
-        max = Math.ceil(max / 4) + natureModifier + capacity.mod + permanentLoss;
-
-        // Adds the modifiers from items.
-        max += this.getRollModifiers({ targets: [cap] })
-          .reduce((tot, m) => tot + m.value, 0);
-
-        // Clamps within margins defined in the config.
-        max = Math.clamp(max, 0, capData.max);
-
-        // Records the value in the actor data.
-        capacity.max = max;
-        if (capacity.value > max) {
-          capacity.value = max;
-          // this.updateSource({ [`system.${cap}.value`]: max });
-        }
-        capacity.ratio = capacity.value / capacity.max;
-      }
-    }
-  }
-
-  /* ----------------------------------------- */
-
-  /** @private */
-  _prepareDrawSize() {
-    const drawSize = this.getRollModifiers({ targets: 'drawSize' })
-      .reduce((tot, m) => tot + m.value, 0);
-    if (drawSize > 0) {
-      this.system.drawSize = drawSize + 1;
-    }
+    if (this.type === ACTOR_TYPES.VEHICLE) this._prepareCrew();
   }
 
   /* ----------------------------------------- */
   /*  Data Preparation                         */
   /*   → Vehicle                               */
-  /* ----------------------------------------- */
-
-  /** @private */
-  _prepareVehicleData() {
-    this._prepareHull();
-    this._prepareCrew();
-    this._prepareDrawSize();
-  }
-
-  /* ----------------------------------------- */
-
-  /** @private */
-  _prepareHull() {
-    const hull = this.system.hull;
-    if (hull.value > hull.max) {
-      hull.value = hull.max;
-      this.updateSource({ 'system.hull.value': hull.max });
-    }
-  }
-
   /* ----------------------------------------- */
 
   /** @private */
